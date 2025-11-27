@@ -1,3 +1,4 @@
+import { useGiftStore } from "@/lib/store"; // Add import
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -5,6 +6,12 @@ import { Gift } from "lucide-react";
 
 export default function HomePage() {
   const [_, setLocation] = useLocation();
+  const { resetGift } = useGiftStore(); // Import store action
+
+  const handleStart = () => {
+    resetGift(); // Reset state before starting fresh
+    setLocation("/create");
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-8 relative overflow-hidden">
@@ -37,7 +44,7 @@ export default function HomePage() {
         <Button 
           size="lg" 
           className="w-full h-14 text-lg rounded-2xl font-fredoka shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all hover:-translate-y-1"
-          onClick={() => setLocation("/create")}
+          onClick={handleStart}
         >
           start a gift
         </Button>

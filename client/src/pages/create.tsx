@@ -16,6 +16,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 
+import { useToast } from "@/hooks/use-toast"; // Add import
+
 // Common timezones list
 const TIMEZONES = [
   "UTC",
@@ -35,6 +37,7 @@ export default function CreatePage() {
   const { currentGift, updateGift, setNote } = useGiftStore();
   const [editingBox, setEditingBox] = useState<number | null>(null);
   const [location, setLocation] = useLocation();
+  const { toast } = useToast(); // Add toast
   
   const currentThemeNotes = currentGift.notes;
 
@@ -247,11 +250,24 @@ export default function CreatePage() {
               <div className="bg-card p-4 rounded-2xl border-2 border-dashed border-primary/30 space-y-4">
                 <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">share this link</p>
                 <div className="flex items-center gap-2 bg-muted p-3 rounded-xl">
-                  <code className="flex-1 text-xs overflow-hidden text-ellipsis whitespace-nowrap font-mono">
+                  <code className="flex-1 text-xs overflow-hidden text-ellipsis whitespace-nowrap font-mono select-all">
                     {window.location.origin}/gift/{currentGift.id}
                   </code>
                   <Button size="icon" variant="ghost" onClick={() => {
-                    navigator.clipboard.writeText(`${window.location.origin}/gift/${currentGift.id}`);
+                    const url = `${window.location.origin}/gift/${currentGift.id}`;
+                    navigator.clipboard.writeText(url).then(() => {
+                       toast({
+                         title: "copied!",
+                         description: "link copied to clipboard",
+                         duration: 2000,
+                       });
+                    }).catch(() => {
+                       toast({
+                         title: "oops",
+                         description: "couldn't copy automatically",
+                         variant: "destructive",
+                       });
+                    });
                   }}>
                     <Copy className="w-4 h-4" />
                   </Button>
