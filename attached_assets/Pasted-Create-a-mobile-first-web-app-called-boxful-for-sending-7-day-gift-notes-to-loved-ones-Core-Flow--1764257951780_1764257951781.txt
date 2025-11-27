@@ -1,0 +1,122 @@
+Create a mobile-first web app called boxful for sending 7-day gift notes to loved ones.
+
+Core Flow:
+
+Sender creates gift:
+
+
+
+
+
+Choose theme: "merry merry christmas", "wow you're getting old", "hearts hearts hearts", "just because", "thanks for not blocking me", or "got through another week" (each with distinct Jellycat-inspired soft, whimsical aesthetic)
+
+
+
+See 7 numbered boxes/containers themed to their choice
+
+
+
+Click each box to write a 100-character note (show character counter)
+
+
+
+Select start date via calendar picker
+
+
+
+Enter: sender name, recipient name, recipient email
+
+
+
+Generate unique access link and send email to recipient
+
+Recipient experiences gift:
+
+
+
+
+
+Receives email: "you have a 7-day surprise from [sender name]" with unique link
+
+
+
+Link opens their personal mobile page showing 7 themed boxes
+
+
+
+Only current day's box is unlocked and glowing; future boxes show countdown timers ("unlocks in 14h 23m")
+
+
+
+Tap unlocked box → cute animation (box opens, note floats out)
+
+
+
+After viewing, box visually changes to "consumed" state (faded/deflated) and cannot be reopened
+
+
+
+Missed days stack up - if they skip day 3, both day 3 and 4 are available on day 4
+
+
+
+New boxes unlock at midnight in recipient's timezone (auto-detected)
+
+
+
+Link expires completely after 8 days
+
+Design Requirements:
+
+
+
+
+
+Mobile-first, touch-optimized
+
+
+
+All text in lowercase (non-caps) throughout the entire app
+
+
+
+Six theme aesthetics with Jellycat-inspired soft, whimsical style
+
+
+
+Smooth animations for box opening and note reveal
+
+
+
+Clear visual states: locked (greyed/desaturated), unlocked (glowing), opened (faded/deflated)
+
+
+
+100-character limit enforced with live counter
+
+Technical:
+
+
+
+
+
+Generate unique, unguessable link codes
+
+
+
+Auto-detect recipient timezone on first visit
+
+
+
+Time-based unlocking logic (midnight in recipient's timezone)
+
+
+
+Hard 8-day expiration (link shows "this gift has expired")
+
+
+
+No sender preview mode, no ability to reopen viewed notes
+
+Make it feel warm, intimate, and magical - like unwrapping a soft toy but for emotions. Keep the tone playful and casual with the lowercase aesthetic.
+
