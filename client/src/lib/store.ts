@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { addDays, isBefore, startOfDay, parseISO } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
 
 export type Theme = 'christmas' | 'birthday' | 'hearts' | 'justbecause' | 'apology' | 'resilience';
 
@@ -14,6 +15,7 @@ export interface Gift {
   senderName: string;
   recipientName: string;
   recipientEmail: string;
+  timezone: string; // Timezone string, e.g., 'America/New_York'
   theme: Theme;
   startDate: string; // ISO date string
   notes: BoxNote[];
@@ -25,7 +27,7 @@ interface GiftState {
   updateGift: (updates: Partial<Gift>) => void;
   setNote: (day: number, content: string) => void;
   resetGift: () => void;
-  getBoxStatus: (day: number, startDate: string) => 'locked' | 'unlocked' | 'opened' | 'future';
+  getBoxStatus: (day: number, startDate: string, timezone?: string) => 'locked' | 'unlocked' | 'opened' | 'future';
   markBoxOpened: (day: number) => void;
   openedBoxes: number[]; // Track locally which boxes have been "opened" by animation
 }
@@ -35,6 +37,7 @@ const initialGift: Gift = {
   senderName: '',
   recipientName: '',
   recipientEmail: '',
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, // Default to sender's timezone
   theme: 'justbecause',
   startDate: new Date().toISOString(),
   notes: Array.from({ length: 7 }, (_, i) => ({ day: i + 1, content: '' })),
@@ -66,19 +69,25 @@ export const useGiftStore = create<GiftState>()(
         openedBoxes: [...state.openedBoxes, day]
       })),
       
-      getBoxStatus: (day, startDateStr) => {
+      getBoxStatus: (day, startDateStr, timezone) => {
         const { openedBoxes } = get();
         if (openedBoxes.includes(day)) return 'opened';
 
-        const today = startOfDay(new Date());
+        // If a timezone is provided, we calculate "today" in that timezone
+        const now = new Date();
+        const targetTimezone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+        
+        // We want to know the date in the target timezone
+        // toZonedTime returns a Date object that represents the time in that timezone
+        const zonedNow = toZonedTime(now, targetTimezone);
+        const today = startOfDay(zonedNow);
+        
+        // Start date is just a string, we assume it starts at midnight of that day in the target timezone
         const startDate = startOfDay(parseISO(startDateStr));
+        
         const unlockDate = addDays(startDate, day - 1);
         
-        // If today is after or equal to unlock date, it's unlocked
-        // But wait, the requirement says: "Only current day's box is unlocked... missed days stack up"
-        // Actually requirement: "Only current day's box is unlocked... Missed days stack up - if they skip day 3, both day 3 and 4 are available on day 4"
-        // So anything in the past + today is unlocked.
-        
+        // If today is BEFORE unlock date, it's locked (future)
         if (isBefore(today, unlockDate)) {
           return 'future';
         }

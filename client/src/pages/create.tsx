@@ -9,11 +9,26 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
-import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle } from "lucide-react";
+import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+
+// Common timezones list
+const TIMEZONES = [
+  "UTC",
+  "America/New_York",
+  "America/Los_Angeles",
+  "America/Chicago",
+  "Europe/London",
+  "Europe/Paris",
+  "Asia/Tokyo",
+  "Asia/Dubai",
+  "Australia/Sydney",
+  "Pacific/Auckland"
+];
 
 export default function CreatePage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -33,7 +48,7 @@ export default function CreatePage() {
   };
 
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
-  const isStep3Complete = currentGift.senderName && currentGift.recipientName;
+  const isStep3Complete = currentGift.senderName && currentGift.recipientName && currentGift.recipientEmail && currentGift.timezone;
 
   const handleFinish = () => {
     updateGift({ isCreated: true, id: Math.random().toString(36).substring(7) });
@@ -175,15 +190,38 @@ export default function CreatePage() {
                 </div>
 
                  <div className="space-y-2">
-                  <Label htmlFor="email">their email (optional)</Label>
+                  <Label htmlFor="email">their email</Label>
                   <Input 
                     id="email" 
                     type="email"
-                    placeholder="for the notification" 
+                    required
+                    placeholder="required for notification" 
                     className="rounded-xl border-2"
                     value={currentGift.recipientEmail}
                     onChange={(e) => updateGift({ recipientEmail: e.target.value })}
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="timezone">their timezone</Label>
+                  <Select 
+                    value={currentGift.timezone} 
+                    onValueChange={(val) => updateGift({ timezone: val })}
+                  >
+                    <SelectTrigger className="rounded-xl border-2 h-10">
+                      <SelectValue placeholder="Select timezone" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIMEZONES.map((tz) => (
+                        <SelectItem key={tz} value={tz}>
+                          {tz.replace('_', ' ')}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-[10px] text-muted-foreground">
+                    boxes will unlock at midnight in this timezone
+                  </p>
                 </div>
               </div>
             </motion.div>

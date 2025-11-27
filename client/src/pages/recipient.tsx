@@ -6,6 +6,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useRoute } from "wouter";
 import { differenceInDays, addDays, parseISO, startOfDay } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 import { ArrowRight, Clock } from "lucide-react";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
@@ -36,7 +37,7 @@ export default function RecipientPage() {
   }
 
   const handleBoxClick = (day: number) => {
-    const status = getBoxStatus(day, currentGift.startDate);
+    const status = getBoxStatus(day, currentGift.startDate, currentGift.timezone);
     if (status === 'unlocked') {
       // Open animation
       setShowConfetti(true);
@@ -57,7 +58,10 @@ export default function RecipientPage() {
 
   // Calculate time remaining for next box if all current are opened? 
   // Or just show general status.
-  const today = startOfDay(new Date());
+  const now = new Date();
+  const targetTimezone = currentGift.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zonedNow = toZonedTime(now, targetTimezone);
+  const today = startOfDay(zonedNow);
   const start = startOfDay(parseISO(currentGift.startDate));
   const dayNumber = differenceInDays(today, start) + 1;
 
@@ -93,7 +97,7 @@ export default function RecipientPage() {
               7 (centered)
           */}
           {currentGift.notes.map((note, i) => {
-            const status = getBoxStatus(note.day, currentGift.startDate);
+            const status = getBoxStatus(note.day, currentGift.startDate, currentGift.timezone);
             return (
               <div key={note.day} className={cn(
                 i === 6 ? "col-span-2 w-1/2 mx-auto" : ""
@@ -114,7 +118,7 @@ export default function RecipientPage() {
           <p className="text-xs font-bold">day {Math.max(1, Math.min(8, dayNumber))} of 7</p>
           <div className="flex items-center justify-center gap-2 text-xs">
              <Clock className="w-3 h-3" />
-             <span>next box unlocks at midnight</span>
+             <span>next box unlocks at midnight ({currentGift.timezone.split('/')[1]?.replace('_', ' ') || 'local time'})</span>
           </div>
         </div>
       </main>
