@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+import { useGiftStore } from "@/lib/store";
+import { THEMES } from "@/components/theme-selector";
+import { Box } from "@/components/box";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLocation, useRoute } from "wouter";
+import { differenceInDays, addDays, parseISO, startOfDay } from "date-fns";
+import { ArrowRight, Clock } from "lucide-react";
+import Confetti from "react-confetti";
+import { useWindowSize } from "react-use";
+import { cn } from "@/lib/utils";
+
+export default function RecipientPage() {
+  const [match, params] = useRoute("/gift/:id");
+  const { currentGift, getBoxStatus, markBoxOpened } = useGiftStore();
+  const [openedNote, setOpenedNote] = useState<{ day: number; content: string } | null>(null);
+  const { width, height } = useWindowSize();
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Retrieve theme background
+  const themeObj = THEMES.find(t => t.id === currentGift.theme);
+
+  // Validation: In real app, we'd fetch gift by ID. Here we rely on store.
+  const isValid = params?.id === currentGift.id;
+
+  if (!isValid || !currentGift.isCreated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted p-4 text-center">
+        <div className="space-y-4">
+          <h1 className="text-2xl font-fredoka">oops...</h1>
+          <p className="text-muted-foreground">we couldn't find this gift. it might have expired.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const handleBoxClick = (day: number) => {
+    const status = getBoxStatus(day, currentGift.startDate);
+    if (status === 'unlocked') {
+      // Open animation
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+      markBoxOpened(day);
+      setOpenedNote({ 
+        day, 
+        content: currentGift.notes.find(n => n.day === day)?.content || "empty note?" 
+      });
+    } else if (status === 'opened') {
+      // Requirement says: "cannot be reopened" (visually changes to consumed)
+      // But standard UX usually allows re-reading.
+      // "After viewing, box visually changes to 'consumed' state... and cannot be reopened"
+      // Okay, strict adherence to requirement.
+      // But let's shake it to show it's empty.
+    }
+  };
+
+  // Calculate time remaining for next box if all current are opened? 
+  // Or just show general status.
+  const today = startOfDay(new Date());
+  const start = startOfDay(parseISO(currentGift.startDate));
+  const dayNumber = differenceInDays(today, start) + 1;
+
+  return (
+    <div className={`min-h-screen theme-${currentGift.theme} bg-background text-foreground relative overflow-hidden`}>
+      {showConfetti && <Confetti width={width} height={height} numberOfPieces={200} recycle={false} />}
+      
+      {/* Background Texture */}
+      <div className="fixed inset-0 opacity-10 pointer-events-none z-0">
+        <img src={themeObj?.bg} className="w-full h-full object-cover" alt="" />
+      </div>
+
+      <header className="relative z-10 p-6 text-center space-y-2 pt-12">
+        <motion.div
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+        >
+          <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">a gift for</p>
+          <h1 className="text-4xl font-fredoka text-primary mt-1">{currentGift.recipientName}</h1>
+          <p className="text-muted-foreground text-sm mt-2">from {currentGift.senderName}</p>
+        </motion.div>
+      </header>
+
+      <main className="relative z-10 container mx-auto max-w-md p-6 pb-20">
+        <div className="grid grid-cols-2 gap-4 auto-rows-fr">
+          {/* Hero Box (Today) if available */}
+          {/* Actually grid layout 1-7 is better */}
+          {/* Let's do a masonry-ish or just a grid. 7 is prime number. 
+              Grid of 2: 
+              1 2
+              3 4
+              5 6
+              7 (centered)
+          */}
+          {currentGift.notes.map((note, i) => {
+            const status = getBoxStatus(note.day, currentGift.startDate);
+            return (
+              <div key={note.day} className={cn(
+                i === 6 ? "col-span-2 w-1/2 mx-auto" : ""
+              )}>
+                <Box 
+                  day={note.day}
+                  status={status}
+                  theme={currentGift.theme}
+                  onClick={() => handleBoxClick(note.day)}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer Message */}
+        <div className="mt-12 text-center space-y-2 opacity-60">
+          <p className="text-xs font-bold">day {Math.max(1, Math.min(8, dayNumber))} of 7</p>
+          <div className="flex items-center justify-center gap-2 text-xs">
+             <Clock className="w-3 h-3" />
+             <span>next box unlocks at midnight</span>
+          </div>
+        </div>
+      </main>
+
+      {/* Note Reveal Modal */}
+      <Dialog open={!!openedNote} onOpenChange={(open) => !open && setOpenedNote(null)}>
+        <DialogContent className="border-0 bg-transparent shadow-none p-0 flex items-center justify-center min-h-[400px]">
+          <AnimatePresence>
+            {openedNote && (
+              <motion.div
+                initial={{ scale: 0, rotate: -10 }}
+                animate={{ scale: 1, rotate: 0 }}
+                exit={{ scale: 0, rotate: 10 }}
+                className="bg-card w-[300px] min-h-[300px] rounded-3xl shadow-2xl border-4 border-primary p-8 flex flex-col items-center text-center relative"
+              >
+                <div className="absolute -top-6 bg-primary text-primary-foreground px-4 py-1 rounded-full font-fredoka text-xl shadow-lg">
+                  day {openedNote.day}
+                </div>
+                
+                <div className="flex-1 flex items-center justify-center font-fredoka text-2xl leading-relaxed text-primary-foreground/80" style={{ color: 'var(--primary)' }}>
+                  "{openedNote.content}"
+                </div>
+
+                <button 
+                  onClick={() => setOpenedNote(null)}
+                  className="mt-6 bg-muted text-muted-foreground hover:bg-muted/80 rounded-full p-3 transition-colors"
+                >
+                  <ArrowRight className="w-6 h-6" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
