@@ -51,12 +51,47 @@ const TIMEZONES = [
   "Pacific/Tongatapu"
 ];
 
+// Timezone to UTC offset mapping with city examples
+const TIMEZONE_OFFSETS: Record<string, { offset: string; city: string }> = {
+  "Etc/UTC": { offset: "UTC ±0", city: "UTC" },
+  "Pacific/Midway": { offset: "UTC -11", city: "Midway" },
+  "Pacific/Honolulu": { offset: "UTC -10", city: "Honolulu" },
+  "America/Anchorage": { offset: "UTC -9", city: "Anchorage" },
+  "America/Los_Angeles": { offset: "UTC -8", city: "Los Angeles" },
+  "America/Denver": { offset: "UTC -7", city: "Denver" },
+  "America/Chicago": { offset: "UTC -6", city: "Chicago" },
+  "America/New_York": { offset: "UTC -5", city: "New York" },
+  "America/Caracas": { offset: "UTC -4", city: "Caracas" },
+  "America/Halifax": { offset: "UTC -4", city: "Halifax" },
+  "America/St_Johns": { offset: "UTC -3:30", city: "St. John's" },
+  "America/Argentina/Buenos_Aires": { offset: "UTC -3", city: "Buenos Aires" },
+  "Atlantic/Azores": { offset: "UTC ±0", city: "Azores" },
+  "Europe/London": { offset: "UTC ±0", city: "London" },
+  "Europe/Paris": { offset: "UTC +1", city: "Paris" },
+  "Europe/Athens": { offset: "UTC +2", city: "Athens" },
+  "Europe/Moscow": { offset: "UTC +3", city: "Moscow" },
+  "Asia/Dubai": { offset: "UTC +4", city: "Dubai" },
+  "Asia/Karachi": { offset: "UTC +5", city: "Karachi" },
+  "Asia/Kolkata": { offset: "UTC +5:30", city: "India" },
+  "Asia/Dhaka": { offset: "UTC +6", city: "Dhaka" },
+  "Asia/Bangkok": { offset: "UTC +7", city: "Bangkok" },
+  "Asia/Shanghai": { offset: "UTC +8", city: "Shanghai" },
+  "Asia/Tokyo": { offset: "UTC +9", city: "Tokyo" },
+  "Australia/Darwin": { offset: "UTC +9:30", city: "Darwin" },
+  "Australia/Sydney": { offset: "UTC +10", city: "Sydney" },
+  "Pacific/Noumea": { offset: "UTC +11", city: "Noumea" },
+  "Pacific/Auckland": { offset: "UTC +12", city: "Auckland" },
+  "Pacific/Tongatapu": { offset: "UTC +13", city: "Tongatapu" }
+};
+
 // Helper to format timezone for display
 const formatTimezone = (tz: string) => {
-  if (tz === "Etc/UTC") return "UTC (Coordinated Universal Time)";
+  const tzData = TIMEZONE_OFFSETS[tz];
+  if (tzData) {
+    return `${tzData.offset} ${tzData.city}`;
+  }
   const city = tz.split('/')[1]?.replace(/_/g, ' ') || tz;
-  const region = tz.split('/')[0];
-  return `${city} (${region})`;
+  return city;
 };
 
 export default function CreatePage() {
