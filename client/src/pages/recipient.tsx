@@ -79,7 +79,7 @@ export default function RecipientPage() {
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">a gift for</p>
+          <p className="text-sm font-bold tracking-widest text-muted-foreground">a gift for</p>
           <h1 className="text-4xl font-fredoka text-primary mt-1">{currentGift.recipientName}</h1>
           <p className="text-muted-foreground text-sm mt-2">from {currentGift.senderName}</p>
         </motion.div>
@@ -114,12 +114,13 @@ export default function RecipientPage() {
         </div>
 
         {/* Footer Message */}
-        <div className="mt-12 text-center space-y-2 opacity-60">
+        <div className="mt-12 text-center space-y-3 opacity-60">
           <p className="text-xs font-bold">day {Math.max(1, Math.min(8, dayNumber))} of 7</p>
           <div className="flex items-center justify-center gap-2 text-xs">
              <Clock className="w-3 h-3" />
              <span>next box unlocks at midnight ({currentGift.timezone.split('/')[1]?.replace('_', ' ') || 'local time'})</span>
           </div>
+          <p className="text-xs">these notes will only be available for 8 days</p>
         </div>
       </main>
 
