@@ -92,16 +92,13 @@ export default function CreatePage() {
                       {currentGift.startDate ? format(new Date(currentGift.startDate), "PPP").toLowerCase() : <span>pick a date</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <div className="w-full">
-                      <Calendar
-                        mode="single"
-                        selected={new Date(currentGift.startDate)}
-                        onSelect={(date) => date && updateGift({ startDate: date.toISOString() })}
-                        initialFocus
-                        className="w-full"
-                      />
-                    </div>
+                  <PopoverContent className="w-[320px] p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={new Date(currentGift.startDate)}
+                      onSelect={(date) => date && updateGift({ startDate: date.toISOString() })}
+                      initialFocus
+                    />
                   </PopoverContent>
                 </Popover>
               </div>
