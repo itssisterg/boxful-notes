@@ -164,3 +164,9 @@
   --accent: 100 50% 70%; /* Sprout */
   --background: 150 10% 98%;
 }
+
+.theme-affirming {
+  --primary: 15 70% 70%; /* Soft Coral/Peach */
+  --accent: 35 60% 85%; /* Warm cream */
+  --background: 15 20% 98%;
+}

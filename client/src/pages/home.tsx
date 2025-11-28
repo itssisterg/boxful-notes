@@ -31,7 +31,7 @@ export default function HomePage() {
         </div>
         <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
         <p className="text-xl text-muted-foreground max-w-xs mx-auto font-nunito">
-          send 7 days of little surprises to someone you love.
+          send 7 days of little surprises to someone you love... including yourself.
         </p>
       </motion.div>
 

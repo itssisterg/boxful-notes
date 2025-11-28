@@ -15,29 +15,55 @@ import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle, Globe
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
-import { useToast } from "@/hooks/use-toast"; // Add import
-
-// Common timezones list
+// Comprehensive timezones list with cities
 const TIMEZONES = [
-  "UTC",
-  "America/New_York",
+  "Etc/UTC",
+  "Pacific/Midway",
+  "Pacific/Honolulu",
+  "America/Anchorage",
   "America/Los_Angeles",
+  "America/Denver",
   "America/Chicago",
+  "America/New_York",
+  "America/Caracas",
+  "America/Halifax",
+  "America/St_Johns",
+  "America/Argentina/Buenos_Aires",
+  "Atlantic/Azores",
   "Europe/London",
   "Europe/Paris",
-  "Asia/Tokyo",
+  "Europe/Athens",
+  "Europe/Moscow",
   "Asia/Dubai",
+  "Asia/Karachi",
+  "Asia/Kolkata",
+  "Asia/Dhaka",
+  "Asia/Bangkok",
+  "Asia/Shanghai",
+  "Asia/Tokyo",
+  "Australia/Darwin",
   "Australia/Sydney",
-  "Pacific/Auckland"
+  "Pacific/Noumea",
+  "Pacific/Auckland",
+  "Pacific/Tongatapu"
 ];
+
+// Helper to format timezone for display
+const formatTimezone = (tz: string) => {
+  if (tz === "Etc/UTC") return "UTC (Coordinated Universal Time)";
+  const city = tz.split('/')[1]?.replace(/_/g, ' ') || tz;
+  const region = tz.split('/')[0];
+  return `${city} (${region})`;
+};
 
 export default function CreatePage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const { currentGift, updateGift, setNote } = useGiftStore();
   const [editingBox, setEditingBox] = useState<number | null>(null);
   const [location, setLocation] = useLocation();
-  const { toast } = useToast(); // Add toast
+  const { toast } = useToast();
   
   const currentThemeNotes = currentGift.notes;
 
@@ -217,7 +243,7 @@ export default function CreatePage() {
                     <SelectContent>
                       {TIMEZONES.map((tz) => (
                         <SelectItem key={tz} value={tz}>
-                          {tz.replace('_', ' ')}
+                          {formatTimezone(tz)}
                         </SelectItem>
                       ))}
                     </SelectContent>

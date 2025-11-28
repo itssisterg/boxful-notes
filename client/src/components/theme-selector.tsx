@@ -9,6 +9,7 @@ import heartsBg from "@assets/generated_images/soft_plush_fabric_texture_for_hea
 import justBg from "@assets/generated_images/soft_plush_fabric_texture_for_just_because_theme.png";
 import apologyBg from "@assets/generated_images/soft_plush_fabric_texture_for_apology_theme.png";
 import resilienceBg from "@assets/generated_images/soft_plush_fabric_texture_for_resilience_theme.png";
+import affirmingBg from "@assets/generated_images/soft_plush_fabric_texture_for_affirming_myself_theme.png";
 
 export const THEMES: { id: Theme; label: string; bg: string; description: string }[] = [
   { id: 'christmas', label: 'merry merry christmas', bg: xmasBg, description: "festive & warm" },
@@ -17,6 +18,7 @@ export const THEMES: { id: Theme; label: string; bg: string; description: string
   { id: 'justbecause', label: 'just because', bg: justBg, description: "sunny & sweet" },
   { id: 'apology', label: 'thanks for not blocking me', bg: apologyBg, description: "peace & quiet" },
   { id: 'resilience', label: 'got through another week', bg: resilienceBg, description: "growth & calm" },
+  { id: 'affirming', label: 'affirming myself', bg: affirmingBg, description: "self-love & care" },
 ];
 
 interface ThemeSelectorProps {
@@ -47,17 +49,19 @@ export function ThemeSelector({ currentTheme, onSelect }: ThemeSelectorProps) {
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
           
-          {/* Overlay */}
+          {/* Overlay - Darker for better contrast */}
           <div className={cn(
             "absolute inset-0 bg-black/10 transition-colors",
             currentTheme === theme.id ? "bg-black/20" : "group-hover:bg-black/0"
           )} />
 
-          {/* Label */}
-          <div className="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-black/60 to-transparent">
-            <p className="text-white font-fredoka font-bold text-sm leading-tight shadow-sm">
-              {theme.label}
-            </p>
+          {/* Label with Highlight Layer */}
+          <div className="absolute bottom-0 inset-x-0 p-3">
+            <span className="inline-block bg-white/80 backdrop-blur-sm text-primary-foreground px-2 py-1 rounded-md shadow-sm">
+              <p className="text-black font-fredoka font-bold text-sm leading-tight">
+                {theme.label}
+              </p>
+            </span>
           </div>
           
           {/* Selected Indicator */}
