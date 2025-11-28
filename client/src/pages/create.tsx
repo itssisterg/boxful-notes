@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { format, parse, isAfter, startOfDay } from "date-fns";
-import { ChevronRight, ChevronLeft, Gift, Copy, CheckCircle } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format, startOfDay, isBefore } from "date-fns";
+import { ChevronRight, ChevronLeft, Gift, Copy, CheckCircle, CalendarIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
@@ -34,42 +36,19 @@ export default function CreatePage() {
     if (step > 1) setStep(step - 1 as 1 | 2);
   };
 
-  const handleDateInput = (value: string) => {
-    setDateError("");
+  const handleDateSelect = (date: Date | undefined) => {
+    if (!date) return;
     
-    if (!value) {
-      updateGift({ startDate: "" });
-      return;
-    }
-
-    // Try to parse dd/mm/yyyy format
-    const parsed = parse(value, "dd/MM/yyyy", new Date());
-    
-    if (isNaN(parsed.getTime())) {
-      setDateError("invalid date format. use dd/mm/yyyy");
-      return;
-    }
-
-    // Check if date is before today
     const today = startOfDay(new Date());
-    const selectedDate = startOfDay(parsed);
+    const selectedDate = startOfDay(date);
     
-    if (!isAfter(selectedDate, today) && selectedDate.getTime() !== today.getTime()) {
+    if (isBefore(selectedDate, today)) {
       setDateError("date must be today or later");
       return;
     }
-
-    updateGift({ startDate: parsed.toISOString() });
-  };
-
-  const formatDateForDisplay = (isoDate: string) => {
-    if (!isoDate) return "";
-    try {
-      const date = new Date(isoDate);
-      return format(date, "dd/MM/yyyy");
-    } catch {
-      return "";
-    }
+    
+    setDateError("");
+    updateGift({ startDate: date.toISOString() });
   };
 
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
@@ -116,15 +95,30 @@ export default function CreatePage() {
 
               <div className="space-y-2 pt-4">
                 <Label className="text-sm">when should your box be sent?</Label>
-                <Input
-                  placeholder="dd/mm/yyyy"
-                  className={cn(
-                    "rounded-xl border-2 h-12",
-                    dateError && "border-red-500"
-                  )}
-                  value={formatDateForDisplay(currentGift.startDate)}
-                  onChange={(e) => handleDateInput(e.target.value)}
-                />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-normal rounded-xl h-12 border-2",
+                        !currentGift.startDate && "text-muted-foreground",
+                        dateError && "border-red-500"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {currentGift.startDate ? format(new Date(currentGift.startDate), "dd/MM/yyyy") : <span>pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={currentGift.startDate ? new Date(currentGift.startDate) : undefined}
+                      onSelect={handleDateSelect}
+                      disabled={(date) => isBefore(date, startOfDay(new Date()))}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
                 {dateError && (
                   <p className="text-xs text-red-500 font-medium">{dateError}</p>
                 )}
