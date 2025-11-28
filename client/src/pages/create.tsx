@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { getPromptForThemeAndDay } from "@/lib/prompts";
 
 // Comprehensive timezones list with cities
 const TIMEZONES = [
@@ -348,13 +349,13 @@ export default function CreatePage() {
               day {editingBox} note
             </DialogTitle>
             <DialogDescription className="text-center">
-              what do you want to say?
+              {editingBox ? getPromptForThemeAndDay(currentGift.theme, editingBox) : "what do you want to say?"}
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
             <Textarea
-              placeholder="write something sweet..."
+              placeholder={editingBox ? getPromptForThemeAndDay(currentGift.theme, editingBox) : "write something sweet..."}
               className="resize-none rounded-xl border-2 p-4 text-lg min-h-[120px] font-nunito focus-visible:ring-primary"
               maxLength={100}
               value={editingBox ? currentGift.notes[editingBox - 1].content : ''}
