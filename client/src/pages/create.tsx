@@ -78,7 +78,7 @@ export default function CreatePage() {
               />
 
               <div className="space-y-2 pt-4">
-                <Label>when should the fun start?</Label>
+                <Label className="text-sm">when should your box be sent?</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -89,16 +89,19 @@ export default function CreatePage() {
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {currentGift.startDate ? format(new Date(currentGift.startDate), "PPP") : <span>Pick a date</span>}
+                      {currentGift.startDate ? format(new Date(currentGift.startDate), "PPP").toLowerCase() : <span>pick a date</span>}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={new Date(currentGift.startDate)}
-                      onSelect={(date) => date && updateGift({ startDate: date.toISOString() })}
-                      initialFocus
-                    />
+                    <div className="w-full">
+                      <Calendar
+                        mode="single"
+                        selected={new Date(currentGift.startDate)}
+                        onSelect={(date) => date && updateGift({ startDate: date.toISOString() })}
+                        initialFocus
+                        className="w-full"
+                      />
+                    </div>
                   </PopoverContent>
                 </Popover>
               </div>
