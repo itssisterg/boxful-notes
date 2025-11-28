@@ -9,90 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
-import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle, Globe } from "lucide-react";
+import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { getPromptForThemeAndDay } from "@/lib/prompts";
-
-// Comprehensive timezones list with cities
-const TIMEZONES = [
-  "Etc/UTC",
-  "Pacific/Midway",
-  "Pacific/Honolulu",
-  "America/Anchorage",
-  "America/Los_Angeles",
-  "America/Denver",
-  "America/Chicago",
-  "America/New_York",
-  "America/Caracas",
-  "America/Halifax",
-  "America/St_Johns",
-  "America/Argentina/Buenos_Aires",
-  "Atlantic/Azores",
-  "Europe/London",
-  "Europe/Paris",
-  "Europe/Athens",
-  "Europe/Moscow",
-  "Asia/Dubai",
-  "Asia/Karachi",
-  "Asia/Kolkata",
-  "Asia/Dhaka",
-  "Asia/Bangkok",
-  "Asia/Shanghai",
-  "Asia/Tokyo",
-  "Australia/Darwin",
-  "Australia/Sydney",
-  "Pacific/Noumea",
-  "Pacific/Auckland",
-  "Pacific/Tongatapu"
-];
-
-// Timezone to UTC offset mapping with city examples
-const TIMEZONE_OFFSETS: Record<string, { offset: string; city: string }> = {
-  "Etc/UTC": { offset: "UTC ±0", city: "UTC" },
-  "Pacific/Midway": { offset: "UTC -11", city: "Midway" },
-  "Pacific/Honolulu": { offset: "UTC -10", city: "Honolulu" },
-  "America/Anchorage": { offset: "UTC -9", city: "Anchorage" },
-  "America/Los_Angeles": { offset: "UTC -8", city: "Los Angeles" },
-  "America/Denver": { offset: "UTC -7", city: "Denver" },
-  "America/Chicago": { offset: "UTC -6", city: "Chicago" },
-  "America/New_York": { offset: "UTC -5", city: "New York" },
-  "America/Caracas": { offset: "UTC -4", city: "Caracas" },
-  "America/Halifax": { offset: "UTC -4", city: "Halifax" },
-  "America/St_Johns": { offset: "UTC -3:30", city: "St. John's" },
-  "America/Argentina/Buenos_Aires": { offset: "UTC -3", city: "Buenos Aires" },
-  "Atlantic/Azores": { offset: "UTC ±0", city: "Azores" },
-  "Europe/London": { offset: "UTC ±0", city: "London" },
-  "Europe/Paris": { offset: "UTC +1", city: "Paris" },
-  "Europe/Athens": { offset: "UTC +2", city: "Athens" },
-  "Europe/Moscow": { offset: "UTC +3", city: "Moscow" },
-  "Asia/Dubai": { offset: "UTC +4", city: "Dubai" },
-  "Asia/Karachi": { offset: "UTC +5", city: "Karachi" },
-  "Asia/Kolkata": { offset: "UTC +5:30", city: "India" },
-  "Asia/Dhaka": { offset: "UTC +6", city: "Dhaka" },
-  "Asia/Bangkok": { offset: "UTC +7", city: "Bangkok" },
-  "Asia/Shanghai": { offset: "UTC +8", city: "Shanghai" },
-  "Asia/Tokyo": { offset: "UTC +9", city: "Tokyo" },
-  "Australia/Darwin": { offset: "UTC +9:30", city: "Darwin" },
-  "Australia/Sydney": { offset: "UTC +10", city: "Sydney" },
-  "Pacific/Noumea": { offset: "UTC +11", city: "Noumea" },
-  "Pacific/Auckland": { offset: "UTC +12", city: "Auckland" },
-  "Pacific/Tongatapu": { offset: "UTC +13", city: "Tongatapu" }
-};
-
-// Helper to format timezone for display
-const formatTimezone = (tz: string) => {
-  const tzData = TIMEZONE_OFFSETS[tz];
-  if (tzData) {
-    return `${tzData.offset} ${tzData.city}`;
-  }
-  const city = tz.split('/')[1]?.replace(/_/g, ' ') || tz;
-  return city;
-};
 
 export default function CreatePage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -113,7 +36,7 @@ export default function CreatePage() {
   };
 
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
-  const isStep3Complete = currentGift.senderName && currentGift.recipientName && currentGift.recipientEmail && currentGift.timezone;
+  const isStep3Complete = currentGift.senderName && currentGift.recipientName && currentGift.recipientEmail;
 
   const handleFinish = () => {
     updateGift({ isCreated: true, id: Math.random().toString(36).substring(7) });
@@ -265,28 +188,6 @@ export default function CreatePage() {
                     value={currentGift.recipientEmail}
                     onChange={(e) => updateGift({ recipientEmail: e.target.value })}
                   />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="timezone">their timezone</Label>
-                  <Select 
-                    value={currentGift.timezone} 
-                    onValueChange={(val) => updateGift({ timezone: val })}
-                  >
-                    <SelectTrigger className="rounded-xl border-2 h-10">
-                      <SelectValue placeholder="Select timezone" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIMEZONES.map((tz) => (
-                        <SelectItem key={tz} value={tz}>
-                          {formatTimezone(tz)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-[10px] text-muted-foreground">
-                    boxes will unlock at midnight in this timezone
-                  </p>
                 </div>
               </div>
             </motion.div>
