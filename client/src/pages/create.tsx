@@ -6,11 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { format } from "date-fns";
-import { CalendarIcon, ChevronRight, ChevronLeft, Gift, Copy, CheckCircle } from "lucide-react";
+import { format, parse, isAfter, startOfDay } from "date-fns";
+import { ChevronRight, ChevronLeft, Gift, Copy, CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
@@ -23,6 +21,7 @@ export default function CreatePage() {
   const [editingBox, setEditingBox] = useState<number | null>(null);
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
+  const [dateError, setDateError] = useState<string>("");
   
   const currentThemeNotes = currentGift.notes;
 
@@ -33,6 +32,44 @@ export default function CreatePage() {
 
   const handleBack = () => {
     if (step > 1) setStep(step - 1 as 1 | 2);
+  };
+
+  const handleDateInput = (value: string) => {
+    setDateError("");
+    
+    if (!value) {
+      updateGift({ startDate: "" });
+      return;
+    }
+
+    // Try to parse dd/mm/yyyy format
+    const parsed = parse(value, "dd/MM/yyyy", new Date());
+    
+    if (isNaN(parsed.getTime())) {
+      setDateError("invalid date format. use dd/mm/yyyy");
+      return;
+    }
+
+    // Check if date is before today
+    const today = startOfDay(new Date());
+    const selectedDate = startOfDay(parsed);
+    
+    if (!isAfter(selectedDate, today) && selectedDate.getTime() !== today.getTime()) {
+      setDateError("date must be today or later");
+      return;
+    }
+
+    updateGift({ startDate: parsed.toISOString() });
+  };
+
+  const formatDateForDisplay = (isoDate: string) => {
+    if (!isoDate) return "";
+    try {
+      const date = new Date(isoDate);
+      return format(date, "dd/MM/yyyy");
+    } catch {
+      return "";
+    }
   };
 
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
@@ -79,28 +116,18 @@ export default function CreatePage() {
 
               <div className="space-y-2 pt-4">
                 <Label className="text-sm">when should your box be sent?</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full justify-start text-left font-normal rounded-xl h-12 border-2",
-                        !currentGift.startDate && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {currentGift.startDate ? format(new Date(currentGift.startDate), "PPP").toLowerCase() : <span>pick a date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-[320px] p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={new Date(currentGift.startDate)}
-                      onSelect={(date) => date && updateGift({ startDate: date.toISOString() })}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+                <Input
+                  placeholder="dd/mm/yyyy"
+                  className={cn(
+                    "rounded-xl border-2 h-12",
+                    dateError && "border-red-500"
+                  )}
+                  value={formatDateForDisplay(currentGift.startDate)}
+                  onChange={(e) => handleDateInput(e.target.value)}
+                />
+                {dateError && (
+                  <p className="text-xs text-red-500 font-medium">{dateError}</p>
+                )}
               </div>
             </motion.div>
           )}
