@@ -31,7 +31,7 @@ export default function HomePage() {
         </div>
         <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
         <p className="text-xl text-muted-foreground max-w-xs mx-auto font-nunito">
-          send warmth through 7 days of notes to someone who means a lot to you... or even yourself.
+          send 7 days of notes to someone who means a lot to you... or even yourself.
         </p>
       </motion.div>
 
@@ -50,7 +50,7 @@ export default function HomePage() {
         </Button>
         
         <p className="text-xs text-muted-foreground opacity-60">
-          simple • thoughtful • magical
+          simple • thoughtful • warm
         </p>
       </motion.div>
 
