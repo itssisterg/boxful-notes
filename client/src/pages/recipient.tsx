@@ -137,7 +137,7 @@ export default function RecipientPage() {
         <Button 
           variant="ghost" 
           className="text-xl font-fredoka text-primary hover:bg-transparent"
-          onClick={() => setLocation("/create")}
+          onClick={() => setLocation("/")}
           data-testid="button-boxful-home"
         >
           boxful
