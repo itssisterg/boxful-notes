@@ -38,13 +38,13 @@ export const THEME_PROMPTS: Record<Theme, string[]> = {
     "wish them a day as beautiful as they are"
   ],
   apology: [
-    "tell them what you've learned from your mistake",
-    "express how much their forgiveness means to you",
-    "remind them why you value them so deeply",
-    "share how you've grown from this experience",
-    "tell them what you appreciate about their heart",
-    "express your genuine remorse and commitment to be better",
-    "reassure them of how much they matter to you"
+    "joke about your mishap and laugh it off together",
+    "thank them in the most sarcastic but sincere way",
+    "playfully remind them why they're stuck with you",
+    "tease yourself about what happened but own it",
+    "make them smile by acknowledging your ridiculousness",
+    "tell them they're too good for putting up with you",
+    "joke about how lucky you both are this friendship survived"
   ],
   resilience: [
     "tell them how strong and brave they are",
@@ -63,6 +63,24 @@ export const THEME_PROMPTS: Record<Theme, string[]> = {
     "tell yourself why you deserve kindness and care",
     "share something you overcome that makes you stronger",
     "affirm your worth and all that you bring to the world"
+  ],
+  thankyou: [
+    "express how grateful you are to have them in your life",
+    "share a moment this year when they truly showed up for you",
+    "tell them what they mean to you in one genuine sentence",
+    "share how they've made your year brighter",
+    "express appreciation for their support and kindness",
+    "tell them why their friendship is a gift",
+    "thank them for being exactly who they are"
+  ],
+  nextyear: [
+    "share your excitement about spending more time together",
+    "express hope for the adventures you'll have together",
+    "tell them what you're looking forward to experiencing with them",
+    "share your dreams for the year ahead and how they fit in",
+    "express gratitude for their presence and excitement for tomorrow",
+    "tell them what makes you most excited to do life with them",
+    "share your vision of what the next year could be together"
   ]
 };
 

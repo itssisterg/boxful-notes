@@ -85,7 +85,7 @@ export default function CreatePage() {
             >
               <div className="space-y-2">
                 <h2 className="text-2xl font-fredoka">choose a vibe</h2>
-                <p className="text-muted-foreground">pick a theme for your 7-day unboxing experience.</p>
+                <p className="text-muted-foreground">pick the theme for the 7-day unboxing experience.</p>
               </div>
 
               <ThemeSelector 
@@ -137,7 +137,7 @@ export default function CreatePage() {
             >
               <div className="space-y-2">
                 <h2 className="text-2xl font-fredoka">fill the boxes</h2>
-                <p className="text-muted-foreground">tap each box to hide a secret note.</p>
+                <p className="text-muted-foreground">tap each box to hide a secret note. your recipient will receive one note each day in the same order.</p>
               </div>
 
               <div className="grid grid-cols-3 gap-4">

@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { addDays, isBefore, startOfDay, parseISO } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 
-export type Theme = 'christmas' | 'birthday' | 'hearts' | 'justbecause' | 'apology' | 'resilience' | 'affirming';
+export type Theme = 'christmas' | 'birthday' | 'hearts' | 'justbecause' | 'apology' | 'resilience' | 'affirming' | 'thankyou' | 'nextyear';
 
 export interface BoxNote {
   day: number; // 1-7
