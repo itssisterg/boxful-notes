@@ -23,8 +23,8 @@ export default function RecipientPage() {
   // Retrieve theme background
   const themeObj = THEMES.find(t => t.id === currentGift.theme);
 
-  // Validation: In real app, we'd fetch gift by ID. Here we rely on store.
-  const isValid = params?.id === currentGift.id;
+  // Validation: Check if this is a valid gift (either the ID matches OR the gift was just created)
+  const isValid = params?.id === currentGift.id || (currentGift.isCreated && currentGift.id !== 'demo-gift');
 
   if (!isValid || !currentGift.isCreated) {
     return (
