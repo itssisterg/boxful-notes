@@ -170,3 +170,17 @@
   --accent: 35 60% 85%; /* Warm cream */
   --background: 15 20% 98%;
 }
+
+/* Buy Me a Coffee Widget Font Override */
+#bmc-button,
+#bmc-button * {
+  font-family: 'Fredoka', sans-serif !important;
+}
+
+#bmc-button button {
+  font-family: 'Fredoka', sans-serif !important;
+}
+
+.bmc-widget {
+  font-family: 'Fredoka', sans-serif !important;
+}
