@@ -25,10 +25,10 @@ export default function RecipientPage() {
   // Retrieve theme background
   const themeObj = THEMES.find(t => t.id === currentGift.theme);
 
-  // Validation: Check if this is a valid gift (either the ID matches OR the gift was just created)
-  const isValid = params?.id === currentGift.id || (currentGift.isCreated && currentGift.id !== 'demo-gift');
+  // Validation: If a gift has been created and is not the demo gift, show it
+  const isValid = currentGift.isCreated && currentGift.id !== 'demo-gift';
 
-  if (!isValid || !currentGift.isCreated) {
+  if (!isValid) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted p-4 text-center">
         <div className="space-y-4">
