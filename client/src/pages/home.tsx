@@ -46,7 +46,7 @@ export default function HomePage() {
           className="w-full h-14 text-lg rounded-2xl font-fredoka shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all hover:-translate-y-1"
           onClick={handleStart}
         >
-          start a gift
+          create your box of notes
         </Button>
         
         <p className="text-xs text-muted-foreground opacity-60">
