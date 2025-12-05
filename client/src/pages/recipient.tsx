@@ -36,6 +36,18 @@ export default function RecipientPage() {
     );
   }
 
+  const logEvent = async (eventType: string, buttonName?: string) => {
+    try {
+      await fetch("/api/analytics/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventType, buttonName, theme: currentGift.theme, giftId: currentGift.id }),
+      });
+    } catch (error) {
+      console.error("Failed to log event:", error);
+    }
+  };
+
   const handleBoxClick = (day: number) => {
     const status = getBoxStatus(day, currentGift.startDate, currentGift.timezone);
     if (status === 'unlocked') {
@@ -46,6 +58,7 @@ export default function RecipientPage() {
         day, 
         content: currentGift.notes.find(n => n.day === day)?.content || "empty note?" 
       });
+      logEvent("note_opened", `open-box-${day}`);
     } else if (status === 'expired') {
       // Show a message that the note has expired
       setOpenedNote({ 

@@ -17,6 +17,18 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { getPromptForThemeAndDay } from "@/lib/prompts";
 
+const logEvent = async (eventType: string, buttonName?: string, theme?: string, giftId?: string) => {
+  try {
+    await fetch("/api/analytics/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType, buttonName, theme, giftId }),
+    });
+  } catch (error) {
+    console.error("Failed to log event:", error);
+  }
+};
+
 export default function CreatePage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const { currentGift, updateGift, setNote } = useGiftStore();
@@ -54,10 +66,10 @@ export default function CreatePage() {
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
   const isStep3Complete = currentGift.senderName && currentGift.recipientName && currentGift.recipientEmail;
 
-  const handleFinish = () => {
-    updateGift({ isCreated: true, id: Math.random().toString(36).substring(7) });
-    // In a real app, this would save to DB and return an ID
-    // For now, we just pretend and go to a "success" view in step 3
+  const handleFinish = async () => {
+    const giftId = Math.random().toString(36).substring(7);
+    updateGift({ isCreated: true, id: giftId });
+    await logEvent("gift_created", "create-gift", currentGift.theme, giftId);
     setStep(3); // actually stay on step 3 but show success state
   };
 
