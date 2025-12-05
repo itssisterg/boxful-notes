@@ -31,7 +31,7 @@ export default function HomePage() {
         </div>
         <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
         <p className="text-xl text-muted-foreground max-w-xs mx-auto font-nunito">
-          send 7 days of little surprises to someone you love... including yourself.
+          send warmth and care through 7 days of thoughtful notes to someone you love, or to yourself.
         </p>
       </motion.div>
 
@@ -53,6 +53,10 @@ export default function HomePage() {
           simple • thoughtful • magical
         </p>
       </motion.div>
+
+      <footer className="absolute bottom-6 w-full text-center">
+        <p className="text-xs text-muted-foreground opacity-50">created by @itssisterg</p>
+      </footer>
     </div>
   );
 }

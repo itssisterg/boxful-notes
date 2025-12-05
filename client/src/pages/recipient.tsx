@@ -154,6 +154,10 @@ export default function RecipientPage() {
           </AnimatePresence>
         </DialogContent>
       </Dialog>
+
+      <footer className="fixed bottom-6 inset-x-0 text-center">
+        <p className="text-xs text-muted-foreground opacity-50">created by @itssisterg</p>
+      </footer>
     </div>
   );
 }

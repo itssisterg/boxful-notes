@@ -273,27 +273,30 @@ export default function CreatePage() {
       {/* FOOTER NAV */}
       {!currentGift.isCreated && (
         <footer className="fixed bottom-0 inset-x-0 p-6 bg-gradient-to-t from-background via-background to-transparent z-50">
-          <div className="max-w-md mx-auto flex gap-4">
-            {step > 1 && (
+          <div className="max-w-md mx-auto space-y-3">
+            <div className="flex gap-4">
+              {step > 1 && (
+                <Button 
+                  variant="outline" 
+                  className="rounded-xl h-14 w-14 border-2 bg-background"
+                  onClick={handleBack}
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </Button>
+              )}
+              
               <Button 
-                variant="outline" 
-                className="rounded-xl h-14 w-14 border-2 bg-background"
-                onClick={handleBack}
+                className="flex-1 rounded-xl h-14 text-lg font-fredoka shadow-lg shadow-primary/20 cursor-pointer active:scale-95 transition-transform"
+                onClick={step === 3 ? handleFinish : handleNext}
+                disabled={
+                  (step === 2 && !isStep2Complete) || 
+                  (step === 3 && !isStep3Complete)
+                }
               >
-                <ChevronLeft className="w-6 h-6" />
+                {step === 3 ? "wrap it up" : "next"}
               </Button>
-            )}
-            
-            <Button 
-              className="flex-1 rounded-xl h-14 text-lg font-fredoka shadow-lg shadow-primary/20 cursor-pointer active:scale-95 transition-transform"
-              onClick={step === 3 ? handleFinish : handleNext}
-              disabled={
-                (step === 2 && !isStep2Complete) || 
-                (step === 3 && !isStep3Complete)
-              }
-            >
-              {step === 3 ? "wrap it up" : "next"}
-            </Button>
+            </div>
+            <p className="text-xs text-muted-foreground opacity-50 text-center">created by @itssisterg</p>
           </div>
         </footer>
       )}
