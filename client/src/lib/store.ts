@@ -27,7 +27,7 @@ interface GiftState {
   updateGift: (updates: Partial<Gift>) => void;
   setNote: (day: number, content: string) => void;
   resetGift: () => void;
-  getBoxStatus: (day: number, startDate: string, timezone?: string) => 'locked' | 'unlocked' | 'opened' | 'future';
+  getBoxStatus: (day: number, startDate: string, timezone?: string) => 'locked' | 'unlocked' | 'expired' | 'future';
   markBoxOpened: (day: number) => void;
   openedBoxes: number[]; // Track locally which boxes have been "opened" by animation
 }
@@ -70,9 +70,6 @@ export const useGiftStore = create<GiftState>()(
       })),
       
       getBoxStatus: (day, startDateStr, timezone) => {
-        const { openedBoxes } = get();
-        if (openedBoxes.includes(day)) return 'opened';
-
         // If a timezone is provided, we calculate "today" in that timezone
         const now = new Date();
         const targetTimezone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -86,13 +83,19 @@ export const useGiftStore = create<GiftState>()(
         const startDate = startOfDay(parseISO(startDateStr));
         
         const unlockDate = addDays(startDate, day - 1);
+        const expiryDate = addDays(startDate, 8); // Notes available for 8 days total
+        
+        // If today is AFTER expiry date, note has expired
+        if (isBefore(expiryDate, today)) {
+          return 'expired';
+        }
         
         // If today is BEFORE unlock date, it's locked (future)
         if (isBefore(today, unlockDate)) {
           return 'future';
         }
         
-        // It's available. Is it opened? checked at start.
+        // It's available and not expired
         return 'unlocked';
       }
     }),

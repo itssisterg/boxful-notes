@@ -42,17 +42,16 @@ export default function RecipientPage() {
       // Open animation
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 3000);
-      markBoxOpened(day);
       setOpenedNote({ 
         day, 
         content: currentGift.notes.find(n => n.day === day)?.content || "empty note?" 
       });
-    } else if (status === 'opened') {
-      // Requirement says: "cannot be reopened" (visually changes to consumed)
-      // But standard UX usually allows re-reading.
-      // "After viewing, box visually changes to 'consumed' state... and cannot be reopened"
-      // Okay, strict adherence to requirement.
-      // But let's shake it to show it's empty.
+    } else if (status === 'expired') {
+      // Show a message that the note has expired
+      setOpenedNote({ 
+        day, 
+        content: "this note has expired. these notes are only available for 8 days from when the gift was sent." 
+      });
     }
   };
 

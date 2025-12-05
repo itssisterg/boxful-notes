@@ -5,7 +5,7 @@ import { Lock, Check } from 'lucide-react';
 
 interface BoxProps {
   day: number;
-  status: 'locked' | 'unlocked' | 'opened' | 'future' | 'filled' | 'empty';
+  status: 'locked' | 'unlocked' | 'opened' | 'future' | 'filled' | 'empty' | 'expired';
   theme: Theme;
   onClick?: () => void;
   note?: string; // For sender view preview or recipient view
@@ -24,6 +24,7 @@ export function Box({ day, status, theme, onClick, isSenderView = false }: BoxPr
         status === 'locked' || status === 'future' 
           ? "bg-muted text-muted-foreground border-muted-foreground/20 grayscale opacity-80" 
           : "bg-card border-primary/30",
+        status === 'expired' && "bg-muted/50 text-muted-foreground border-muted-foreground/30 opacity-70",
         status === 'unlocked' && !isSenderView && "ring-4 ring-primary/20 animate-pulse border-primary shadow-lg shadow-primary/10",
         status === 'opened' && "opacity-60 grayscale-[0.5] border-dashed",
         isSenderView && "hover:border-primary hover:shadow-md bg-white/80"
@@ -53,6 +54,10 @@ export function Box({ day, status, theme, onClick, isSenderView = false }: BoxPr
 
         {status === 'opened' && (
           <span className="text-muted-foreground">opened</span>
+        )}
+
+        {status === 'expired' && !isSenderView && (
+          <span className="text-muted-foreground">expired</span>
         )}
 
         {isSenderView && (
