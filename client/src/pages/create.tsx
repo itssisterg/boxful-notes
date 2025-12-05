@@ -294,12 +294,24 @@ export default function CreatePage() {
                 </div>
               </div>
 
-              <Button 
-                className="w-full rounded-xl h-12 text-lg font-fredoka"
-                onClick={() => setLocation(`/gift/${currentGift.id}`)}
-              >
-                preview <ChevronRight className="ml-2" />
-              </Button>
+              <div className="space-y-3">
+                <Button 
+                  className="w-full rounded-xl h-12 text-lg font-fredoka"
+                  onClick={() => setLocation(`/gift/${currentGift.id}`)}
+                  data-testid="button-preview-gift"
+                >
+                  preview <ChevronRight className="ml-2" />
+                </Button>
+                
+                <Button 
+                  variant="outline"
+                  className="w-full rounded-xl h-12 text-lg font-fredoka border-2"
+                  onClick={() => setLocation("/")}
+                  data-testid="button-create-another"
+                >
+                  create another box of notes
+                </Button>
+              </div>
             </motion.div>
           )}
 
