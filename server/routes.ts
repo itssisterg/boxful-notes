@@ -1,12 +1,38 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertAnalyticsEventSchema } from "@shared/schema";
+import { insertAnalyticsEventSchema, insertGiftSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Gift endpoints
+  
+  // Save a gift
+  app.post("/api/gifts", async (req, res) => {
+    try {
+      const validated = insertGiftSchema.parse(req.body);
+      const gift = await storage.saveGift(validated);
+      res.json(gift);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid gift data" });
+    }
+  });
+
+  // Fetch a gift by ID
+  app.get("/api/gifts/:id", async (req, res) => {
+    try {
+      const gift = await storage.getGift(req.params.id);
+      if (!gift) {
+        return res.status(404).json({ error: "Gift not found" });
+      }
+      res.json(gift);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch gift" });
+    }
+  });
+
   // Analytics endpoints
   
   // Log an event (button click, gift creation, etc.)

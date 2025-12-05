@@ -1,13 +1,15 @@
-import { type User, type InsertUser, type AnalyticsEvent, type InsertAnalyticsEvent } from "@shared/schema";
+import { type User, type InsertUser, type AnalyticsEvent, type InsertAnalyticsEvent, type Gift, type InsertGift } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { addDays, parseISO } from "date-fns";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Gift methods
+  saveGift(gift: InsertGift): Promise<Gift>;
+  getGift(id: string): Promise<Gift | undefined>;
   
   // Analytics methods
   logEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
@@ -20,10 +22,12 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private gifts: Map<string, Gift>;
   private events: AnalyticsEvent[] = [];
 
   constructor() {
     this.users = new Map();
+    this.gifts = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -41,6 +45,35 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
     return user;
+  }
+
+  async saveGift(insertGift: InsertGift): Promise<Gift> {
+    const expiresAt = addDays(parseISO(insertGift.startDate), 8);
+    const gift: Gift = {
+      id: insertGift.id,
+      senderName: insertGift.senderName,
+      recipientName: insertGift.recipientName,
+      theme: insertGift.theme,
+      startDate: insertGift.startDate,
+      timezone: insertGift.timezone,
+      notes: insertGift.notes,
+      createdAt: new Date(),
+      expiresAt,
+    };
+    this.gifts.set(gift.id, gift);
+    return gift;
+  }
+
+  async getGift(id: string): Promise<Gift | undefined> {
+    const gift = this.gifts.get(id);
+    if (!gift) return undefined;
+    
+    // Check if expired
+    if (new Date() > gift.expiresAt) {
+      return undefined;
+    }
+    
+    return gift;
   }
 
   async logEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {

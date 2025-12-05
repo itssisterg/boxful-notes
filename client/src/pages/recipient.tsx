@@ -17,16 +17,58 @@ import { Button } from "@/components/ui/button";
 export default function RecipientPage() {
   const [match, params] = useRoute("/gift/:id");
   const [, setLocation] = useLocation();
-  const { currentGift, getBoxStatus, markBoxOpened } = useGiftStore();
+  const { currentGift, updateGift, getBoxStatus, markBoxOpened } = useGiftStore();
   const [openedNote, setOpenedNote] = useState<{ day: number; content: string } | null>(null);
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Load gift from database if accessed via link
+  useEffect(() => {
+    const loadGift = async () => {
+      if (params?.id && params.id !== currentGift.id) {
+        try {
+          const response = await fetch(`/api/gifts/${params.id}`);
+          if (response.ok) {
+            const giftData = await response.json();
+            updateGift({
+              id: giftData.id,
+              senderName: giftData.senderName,
+              recipientName: giftData.recipientName,
+              theme: giftData.theme,
+              startDate: giftData.startDate,
+              timezone: giftData.timezone,
+              notes: giftData.notes,
+              isCreated: true,
+            });
+          }
+        } catch (error) {
+          console.error("Failed to load gift:", error);
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
+    };
+    loadGift();
+  }, [params?.id]);
 
   // Retrieve theme background
   const themeObj = THEMES.find(t => t.id === currentGift.theme);
 
   // Validation: If a gift has been created and is not the demo gift, show it
   const isValid = currentGift.isCreated && currentGift.id !== 'demo-gift';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted">
+        <div className="animate-pulse">
+          <p className="text-muted-foreground">loading your gift...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!isValid) {
     return (
@@ -168,24 +210,13 @@ export default function RecipientPage() {
                 </div>
                 
                 <div className="flex-1 flex items-center justify-center font-fredoka text-2xl leading-relaxed text-primary-foreground/80" style={{ color: 'var(--primary)' }}>
-                  "{openedNote.content}"
+                  {openedNote.content}
                 </div>
-
-                <button 
-                  onClick={() => setOpenedNote(null)}
-                  className="mt-6 bg-muted text-muted-foreground hover:bg-muted/80 rounded-full p-3 transition-colors"
-                >
-                  <ArrowRight className="w-6 h-6" />
-                </button>
               </motion.div>
             )}
           </AnimatePresence>
         </DialogContent>
       </Dialog>
-
-      <footer className="fixed bottom-6 inset-x-0 text-center">
-        <p className="text-xs text-muted-foreground opacity-50">created by @itssisterg</p>
-      </footer>
     </div>
   );
 }
