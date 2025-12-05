@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -17,14 +17,48 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Gifts - persistent storage for all gift data
+export const gifts = pgTable("gifts", {
+  id: varchar("id").primaryKey(),
+  senderName: text("sender_name").notNull(),
+  recipientName: text("recipient_name").notNull(),
+  theme: text("theme").notNull(),
+  startDate: text("start_date").notNull(), // ISO date string
+  timezone: text("timezone").notNull(),
+  notes: json("notes").notNull(), // Array of { day, content }
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(), // 8 days after startDate
+});
+
+export const insertGiftSchema = createInsertSchema(gifts)
+  .omit({
+    createdAt: true,
+    expiresAt: true,
+  })
+  .extend({
+    id: z.string(),
+    senderName: z.string(),
+    recipientName: z.string(),
+    theme: z.string(),
+    startDate: z.string(),
+    timezone: z.string(),
+    notes: z.array(z.object({
+      day: z.number(),
+      content: z.string(),
+    })),
+  });
+
+export type InsertGift = z.infer<typeof insertGiftSchema>;
+export type Gift = typeof gifts.$inferSelect;
+
 // Analytics Events - tracks button clicks per unique user
 export const analyticsEvents = pgTable("analytics_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  sessionId: text("session_id").notNull(), // Unique identifier per browser/user
-  eventType: text("event_type").notNull(), // 'button_click', 'gift_created', 'note_opened', 'gift_shared'
-  buttonName: text("button_name"), // e.g., 'create-gift', 'preview', 'open-box-1', 'share-link'
-  theme: text("theme"), // e.g., 'christmas', 'birthday', 'thankyou'
-  giftId: text("gift_id"), // ID of the gift being interacted with
+  sessionId: text("session_id").notNull(),
+  eventType: text("event_type").notNull(),
+  buttonName: text("button_name"),
+  theme: text("theme"),
+  giftId: text("gift_id"),
   timestamp: timestamp("timestamp").notNull().defaultNow(),
 });
 
