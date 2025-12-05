@@ -14,6 +14,8 @@ import thankyouBg from "@assets/generated_images/warm_grateful_plush_fabric_text
 import nextyearBg from "@assets/generated_images/hopeful_together_plush_fabric_texture.png";
 
 export const THEMES: { id: Theme; label: string; bg: string; description: string }[] = [
+  { id: 'thankyou', label: 'thank you for being there this year', bg: thankyouBg, description: "gratitude & warmth" },
+  { id: 'nextyear', label: "let's do next year together", bg: nextyearBg, description: "hope & togetherness" },
   { id: 'christmas', label: 'merry merry christmas', bg: xmasBg, description: "festive & warm" },
   { id: 'birthday', label: "wow you're getting old", bg: bdayBg, description: "confetti & cake" },
   { id: 'hearts', label: 'hearts hearts hearts', bg: heartsBg, description: "love & fuzz" },
@@ -21,8 +23,6 @@ export const THEMES: { id: Theme; label: string; bg: string; description: string
   { id: 'apology', label: 'thanks for not blocking me', bg: apologyBg, description: "peace & quiet" },
   { id: 'resilience', label: 'got through another week', bg: resilienceBg, description: "growth & calm" },
   { id: 'affirming', label: 'affirming myself', bg: affirmingBg, description: "self-love & care" },
-  { id: 'thankyou', label: 'thank you for being there this year', bg: thankyouBg, description: "gratitude & warmth" },
-  { id: 'nextyear', label: "let's do next year together", bg: nextyearBg, description: "hope & togetherness" },
 ];
 
 interface ThemeSelectorProps {

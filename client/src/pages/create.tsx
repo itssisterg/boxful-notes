@@ -84,7 +84,7 @@ export default function CreatePage() {
               className="space-y-6"
             >
               <div className="space-y-2">
-                <h2 className="text-2xl font-fredoka">choose a vibe</h2>
+                <h2 className="text-2xl font-fredoka">choose a theme</h2>
                 <p className="text-muted-foreground">pick the theme for the 7-day unboxing experience.</p>
               </div>
 
@@ -227,8 +227,9 @@ export default function CreatePage() {
               </div>
               
               <div className="space-y-2">
-                <h2 className="text-3xl font-fredoka text-primary">gift wrapped!</h2>
-                <p className="text-muted-foreground">your 7 days of joy are ready to send.</p>
+                <h2 className="text-3xl font-fredoka text-primary">your box of notes are wrapped!</h2>
+                <p className="text-muted-foreground">now for the magical part...</p>
+                <p className="text-xs text-muted-foreground/60 mt-2">created with care by @itssisterg</p>
               </div>
 
               <div className="bg-card p-4 rounded-2xl border-2 border-dashed border-primary/30 space-y-4">
@@ -262,7 +263,7 @@ export default function CreatePage() {
                 className="w-full rounded-xl h-12 text-lg font-fredoka"
                 onClick={() => setLocation(`/gift/${currentGift.id}`)}
               >
-                preview gift <ChevronRight className="ml-2" />
+                preview <ChevronRight className="ml-2" />
               </Button>
             </motion.div>
           )}
