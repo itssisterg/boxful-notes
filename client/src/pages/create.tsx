@@ -66,7 +66,7 @@ export default function CreatePage() {
   };
 
   const isStep2Complete = currentGift.notes.every(n => n.content.length > 0);
-  const isStep3Complete = currentGift.senderName && currentGift.recipientName && currentGift.recipientEmail;
+  const isStep3Complete = currentGift.senderName && currentGift.recipientName;
 
   const handleFinish = async () => {
     const giftId = Math.random().toString(36).substring(7);
@@ -79,7 +79,14 @@ export default function CreatePage() {
     <div className={`min-h-screen theme-${currentGift.theme} bg-background text-foreground transition-colors duration-500 pb-20`}>
       {/* Header */}
       <header className="sticky top-0 z-10 backdrop-blur-md bg-background/80 border-b p-4 flex items-center justify-between">
-        <h1 className="text-xl font-fredoka text-primary">boxful</h1>
+        <Button 
+          variant="ghost" 
+          className="text-xl font-fredoka text-primary hover:bg-transparent p-0"
+          onClick={() => setLocation("/create")}
+          data-testid="button-boxful-home"
+        >
+          boxful
+        </Button>
         <div className="text-xs font-bold px-3 py-1 bg-muted rounded-full">
           step {step} of 3
         </div>
@@ -209,19 +216,6 @@ export default function CreatePage() {
                     className="rounded-xl border-2"
                     value={currentGift.recipientName}
                     onChange={(e) => updateGift({ recipientName: e.target.value })}
-                  />
-                </div>
-
-                 <div className="space-y-2">
-                  <Label htmlFor="email">their email</Label>
-                  <Input 
-                    id="email" 
-                    type="email"
-                    required
-                    placeholder="required for notification" 
-                    className="rounded-xl border-2"
-                    value={currentGift.recipientEmail}
-                    onChange={(e) => updateGift({ recipientEmail: e.target.value })}
                   />
                 </div>
               </div>

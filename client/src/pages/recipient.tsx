@@ -12,9 +12,11 @@ import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { cn } from "@/lib/utils";
 import { getOrCreateSessionId } from "@/lib/analytics";
+import { Button } from "@/components/ui/button";
 
 export default function RecipientPage() {
   const [match, params] = useRoute("/gift/:id");
+  const [, setLocation] = useLocation();
   const { currentGift, getBoxStatus, markBoxOpened } = useGiftStore();
   const [openedNote, setOpenedNote] = useState<{ day: number; content: string } | null>(null);
   const { width, height } = useWindowSize();
@@ -87,6 +89,18 @@ export default function RecipientPage() {
       <div className="fixed inset-0 opacity-10 pointer-events-none z-0">
         <img src={themeObj?.bg} className="w-full h-full object-cover" alt="" />
       </div>
+
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-20 backdrop-blur-md bg-background/80 border-b p-4 flex items-center">
+        <Button 
+          variant="ghost" 
+          className="text-xl font-fredoka text-primary hover:bg-transparent"
+          onClick={() => setLocation("/create")}
+          data-testid="button-boxful-home"
+        >
+          boxful
+        </Button>
+      </header>
 
       <header className="relative z-10 p-6 text-center space-y-2 pt-12">
         <motion.div
