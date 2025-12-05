@@ -137,7 +137,7 @@
 
 .theme-birthday {
   --primary: 320 70% 70%; /* Hot pink soft */
-  --accent: 45 80% 60%; /* Soft yellow */
+  --accent: 0 0% 40%; /* Dark grey */
   --background: 300 10% 98%;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .theme-justbecause {
-  --primary: 45 90% 60%; /* Yellow */
+  --primary: 0 0% 35%; /* Dark grey */
   --accent: 200 70% 70%; /* Sky blue */
   --background: 45 20% 98%;
 }
