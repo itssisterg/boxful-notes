@@ -12,8 +12,10 @@ export interface IStorage {
   // Analytics methods
   logEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
   getThemePopularity(): Promise<{ theme: string; count: number }[]>;
-  getButtonClicks(): Promise<{ buttonName: string; count: number }[]>;
-  getEventStats(): Promise<{ totalEvents: number; eventsLast24h: number }>;
+  getButtonClicksByUser(): Promise<{ sessionId: string; buttonName: string; count: number }[]>;
+  getButtonClicksAggregate(): Promise<{ buttonName: string; totalClicks: number; uniqueUsers: number }[]>;
+  getUniqueUserCount(): Promise<number>;
+  getEventStats(): Promise<{ totalEvents: number; uniqueUsers: number; eventsLast24h: number }>;
 }
 
 export class MemStorage implements IStorage {
@@ -45,6 +47,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const analyticsEvent: AnalyticsEvent = {
       id,
+      sessionId: event.sessionId,
       eventType: event.eventType,
       buttonName: event.buttonName || null,
       theme: event.theme || null,
@@ -67,31 +70,61 @@ export class MemStorage implements IStorage {
       .sort((a, b) => b.count - a.count);
   }
 
-  async getButtonClicks(): Promise<{ buttonName: string; count: number }[]> {
-    const buttonCounts = new Map<string, number>();
+  async getButtonClicksByUser(): Promise<{ sessionId: string; buttonName: string; count: number }[]> {
+    const clickMap = new Map<string, number>();
+    
     this.events.forEach((event) => {
       if (event.buttonName) {
-        buttonCounts.set(
-          event.buttonName,
-          (buttonCounts.get(event.buttonName) || 0) + 1,
-        );
+        const key = `${event.sessionId}::${event.buttonName}`;
+        clickMap.set(key, (clickMap.get(key) || 0) + 1);
       }
     });
-    return Array.from(buttonCounts.entries())
-      .map(([buttonName, count]) => ({ buttonName, count }))
+
+    return Array.from(clickMap.entries())
+      .map(([key, count]) => {
+        const [sessionId, buttonName] = key.split("::");
+        return { sessionId, buttonName, count };
+      })
       .sort((a, b) => b.count - a.count);
   }
 
-  async getEventStats(): Promise<{ totalEvents: number; eventsLast24h: number }> {
+  async getButtonClicksAggregate(): Promise<{ buttonName: string; totalClicks: number; uniqueUsers: number }[]> {
+    const buttonMap = new Map<string, { clicks: number; users: Set<string> }>();
+
+    this.events.forEach((event) => {
+      if (event.buttonName) {
+        const current = buttonMap.get(event.buttonName) || { clicks: 0, users: new Set() };
+        current.clicks += 1;
+        current.users.add(event.sessionId);
+        buttonMap.set(event.buttonName, current);
+      }
+    });
+
+    return Array.from(buttonMap.entries())
+      .map(([buttonName, data]) => ({
+        buttonName,
+        totalClicks: data.clicks,
+        uniqueUsers: data.users.size,
+      }))
+      .sort((a, b) => b.totalClicks - a.totalClicks);
+  }
+
+  async getUniqueUserCount(): Promise<number> {
+    const uniqueUsers = new Set(this.events.map((e) => e.sessionId));
+    return uniqueUsers.size;
+  }
+
+  async getEventStats(): Promise<{ totalEvents: number; uniqueUsers: number; eventsLast24h: number }> {
     const now = new Date();
     const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     
     const totalEvents = this.events.length;
+    const uniqueUsers = await this.getUniqueUserCount();
     const eventsLast24h = this.events.filter(
       (e) => e.timestamp >= oneDayAgo
     ).length;
     
-    return { totalEvents, eventsLast24h };
+    return { totalEvents, uniqueUsers, eventsLast24h };
   }
 }
 

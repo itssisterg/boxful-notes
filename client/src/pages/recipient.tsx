@@ -11,6 +11,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { cn } from "@/lib/utils";
+import { getOrCreateSessionId } from "@/lib/analytics";
 
 export default function RecipientPage() {
   const [match, params] = useRoute("/gift/:id");
@@ -38,10 +39,11 @@ export default function RecipientPage() {
 
   const logEvent = async (eventType: string, buttonName?: string) => {
     try {
+      const sessionId = getOrCreateSessionId();
       await fetch("/api/analytics/event", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventType, buttonName, theme: currentGift.theme, giftId: currentGift.id }),
+        body: JSON.stringify({ sessionId, eventType, buttonName, theme: currentGift.theme, giftId: currentGift.id }),
       });
     } catch (error) {
       console.error("Failed to log event:", error);

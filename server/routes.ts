@@ -30,10 +30,20 @@ export async function registerRoutes(
     }
   });
 
-  // Get button click statistics
-  app.get("/api/analytics/buttons", async (req, res) => {
+  // Get button clicks per user per button
+  app.get("/api/analytics/buttons/user", async (req, res) => {
     try {
-      const buttons = await storage.getButtonClicks();
+      const buttonClicks = await storage.getButtonClicksByUser();
+      res.json(buttonClicks);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch button data" });
+    }
+  });
+
+  // Get aggregated button click statistics with unique user counts
+  app.get("/api/analytics/buttons/aggregate", async (req, res) => {
+    try {
+      const buttons = await storage.getButtonClicksAggregate();
       res.json(buttons);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch button data" });

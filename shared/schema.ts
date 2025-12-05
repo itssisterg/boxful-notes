@@ -17,9 +17,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
-// Analytics Events - tracks all button clicks and interactions
+// Analytics Events - tracks button clicks per unique user
 export const analyticsEvents = pgTable("analytics_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: text("session_id").notNull(), // Unique identifier per browser/user
   eventType: text("event_type").notNull(), // 'button_click', 'gift_created', 'note_opened', 'gift_shared'
   buttonName: text("button_name"), // e.g., 'create-gift', 'preview', 'open-box-1', 'share-link'
   theme: text("theme"), // e.g., 'christmas', 'birthday', 'thankyou'
@@ -33,6 +34,7 @@ export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents)
     timestamp: true,
   })
   .extend({
+    sessionId: z.string(),
     eventType: z.string(),
     buttonName: z.string().optional().nullable(),
     theme: z.string().optional().nullable(),

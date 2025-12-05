@@ -16,13 +16,15 @@ import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { getPromptForThemeAndDay } from "@/lib/prompts";
+import { getOrCreateSessionId } from "@/lib/analytics";
 
 const logEvent = async (eventType: string, buttonName?: string, theme?: string, giftId?: string) => {
   try {
+    const sessionId = getOrCreateSessionId();
     await fetch("/api/analytics/event", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eventType, buttonName, theme, giftId }),
+      body: JSON.stringify({ sessionId, eventType, buttonName, theme, giftId }),
     });
   } catch (error) {
     console.error("Failed to log event:", error);
