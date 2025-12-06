@@ -284,18 +284,17 @@ export default function CreatePage() {
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-8 text-center py-8"
             >
-              <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-24 h-24 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
                 <Gift className="w-12 h-12" />
               </div>
               
               <div className="space-y-2">
                 <h2 className="text-3xl font-fredoka text-primary">your box of notes are wrapped!</h2>
-                <p className="text-muted-foreground">now for the magical part...</p>
                 <p className="text-xs text-muted-foreground/60 mt-2">created with care by @itssisterg</p>
               </div>
 
               <div className="bg-card p-4 rounded-2xl border-2 border-dashed border-primary/30 space-y-4">
-                <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">share this link</p>
+                <p className="text-sm font-bold text-muted-foreground tracking-wider">share and save this link</p>
                 <div className="flex items-center gap-2 bg-muted p-3 rounded-xl">
                   <code className="flex-1 text-xs overflow-hidden text-ellipsis whitespace-nowrap font-mono select-all">
                     {window.location.origin}/gift/{currentGift.id}
