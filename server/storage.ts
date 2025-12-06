@@ -1,4 +1,6 @@
-import { type User, type InsertUser, type AnalyticsEvent, type InsertAnalyticsEvent, type Gift, type InsertGift } from "@shared/schema";
+import { type User, type InsertUser, type AnalyticsEvent, type InsertAnalyticsEvent, type Gift, type InsertGift, users, gifts, analyticsEvents } from "@shared/schema";
+import { db } from "./db";
+import { eq, sql, desc, gte } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { addDays, parseISO } from "date-fns";
 
@@ -7,11 +9,9 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  // Gift methods
   saveGift(gift: InsertGift): Promise<Gift>;
   getGift(id: string): Promise<Gift | undefined>;
   
-  // Analytics methods
   logEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent>;
   getThemePopularity(): Promise<{ theme: string; count: number }[]>;
   getButtonClicksByUser(): Promise<{ sessionId: string; buttonName: string; count: number }[]>;
@@ -20,38 +20,27 @@ export interface IStorage {
   getEventStats(): Promise<{ totalEvents: number; uniqueUsers: number; eventsLast24h: number }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private gifts: Map<string, Gift>;
-  private events: AnalyticsEvent[] = [];
-
-  constructor() {
-    this.users = new Map();
-    this.gifts = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
 
   async saveGift(insertGift: InsertGift): Promise<Gift> {
-    // Generate unique collision-resistant ID server-side
     const id = randomUUID();
     const expiresAt = addDays(parseISO(insertGift.startDate), 8);
-    const gift: Gift = {
+    
+    const [gift] = await db.insert(gifts).values({
       id,
       senderName: insertGift.senderName,
       recipientName: insertGift.recipientName,
@@ -60,18 +49,17 @@ export class MemStorage implements IStorage {
       timezone: insertGift.timezone,
       notes: insertGift.notes,
       prompts: insertGift.prompts,
-      createdAt: new Date(),
       expiresAt,
-    };
-    this.gifts.set(gift.id, gift);
+    }).returning();
+    
     return gift;
   }
 
   async getGift(id: string): Promise<Gift | undefined> {
-    const gift = this.gifts.get(id);
+    const [gift] = await db.select().from(gifts).where(eq(gifts.id, id));
+    
     if (!gift) return undefined;
     
-    // Check if expired
     if (new Date() > gift.expiresAt) {
       return undefined;
     }
@@ -80,88 +68,102 @@ export class MemStorage implements IStorage {
   }
 
   async logEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
-    const id = randomUUID();
-    const analyticsEvent: AnalyticsEvent = {
-      id,
+    const [analyticsEvent] = await db.insert(analyticsEvents).values({
       sessionId: event.sessionId,
       eventType: event.eventType,
       buttonName: event.buttonName || null,
       theme: event.theme || null,
       giftId: event.giftId || null,
-      timestamp: new Date(),
-    };
-    this.events.push(analyticsEvent);
+    }).returning();
+    
     return analyticsEvent;
   }
 
   async getThemePopularity(): Promise<{ theme: string; count: number }[]> {
-    const themeCounts = new Map<string, number>();
-    this.events.forEach((event) => {
-      if (event.theme) {
-        themeCounts.set(event.theme, (themeCounts.get(event.theme) || 0) + 1);
-      }
-    });
-    return Array.from(themeCounts.entries())
-      .map(([theme, count]) => ({ theme, count }))
-      .sort((a, b) => b.count - a.count);
+    const result = await db
+      .select({
+        theme: analyticsEvents.theme,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(analyticsEvents)
+      .where(sql`${analyticsEvents.theme} is not null`)
+      .groupBy(analyticsEvents.theme)
+      .orderBy(desc(sql`count(*)`));
+    
+    return result.map(r => ({ theme: r.theme!, count: r.count }));
   }
 
   async getButtonClicksByUser(): Promise<{ sessionId: string; buttonName: string; count: number }[]> {
-    const clickMap = new Map<string, number>();
-    
-    this.events.forEach((event) => {
-      if (event.buttonName) {
-        const key = `${event.sessionId}::${event.buttonName}`;
-        clickMap.set(key, (clickMap.get(key) || 0) + 1);
-      }
-    });
-
-    return Array.from(clickMap.entries())
-      .map(([key, count]) => {
-        const [sessionId, buttonName] = key.split("::");
-        return { sessionId, buttonName, count };
+    const result = await db
+      .select({
+        sessionId: analyticsEvents.sessionId,
+        buttonName: analyticsEvents.buttonName,
+        count: sql<number>`count(*)::int`,
       })
-      .sort((a, b) => b.count - a.count);
+      .from(analyticsEvents)
+      .where(sql`${analyticsEvents.buttonName} is not null`)
+      .groupBy(analyticsEvents.sessionId, analyticsEvents.buttonName)
+      .orderBy(desc(sql`count(*)`));
+    
+    return result.map(r => ({ 
+      sessionId: r.sessionId, 
+      buttonName: r.buttonName!, 
+      count: r.count 
+    }));
   }
 
   async getButtonClicksAggregate(): Promise<{ buttonName: string; totalClicks: number; uniqueUsers: number }[]> {
-    const buttonMap = new Map<string, { clicks: number; users: Set<string> }>();
-
-    this.events.forEach((event) => {
-      if (event.buttonName) {
-        const current = buttonMap.get(event.buttonName) || { clicks: 0, users: new Set() };
-        current.clicks += 1;
-        current.users.add(event.sessionId);
-        buttonMap.set(event.buttonName, current);
-      }
-    });
-
-    return Array.from(buttonMap.entries())
-      .map(([buttonName, data]) => ({
-        buttonName,
-        totalClicks: data.clicks,
-        uniqueUsers: data.users.size,
-      }))
-      .sort((a, b) => b.totalClicks - a.totalClicks);
+    const result = await db
+      .select({
+        buttonName: analyticsEvents.buttonName,
+        totalClicks: sql<number>`count(*)::int`,
+        uniqueUsers: sql<number>`count(distinct ${analyticsEvents.sessionId})::int`,
+      })
+      .from(analyticsEvents)
+      .where(sql`${analyticsEvents.buttonName} is not null`)
+      .groupBy(analyticsEvents.buttonName)
+      .orderBy(desc(sql`count(*)`));
+    
+    return result.map(r => ({ 
+      buttonName: r.buttonName!, 
+      totalClicks: r.totalClicks, 
+      uniqueUsers: r.uniqueUsers 
+    }));
   }
 
   async getUniqueUserCount(): Promise<number> {
-    const uniqueUsers = new Set(this.events.map((e) => e.sessionId));
-    return uniqueUsers.size;
+    const [result] = await db
+      .select({
+        count: sql<number>`count(distinct ${analyticsEvents.sessionId})::int`,
+      })
+      .from(analyticsEvents);
+    
+    return result?.count || 0;
   }
 
   async getEventStats(): Promise<{ totalEvents: number; uniqueUsers: number; eventsLast24h: number }> {
-    const now = new Date();
-    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     
-    const totalEvents = this.events.length;
-    const uniqueUsers = await this.getUniqueUserCount();
-    const eventsLast24h = this.events.filter(
-      (e) => e.timestamp >= oneDayAgo
-    ).length;
+    const [stats] = await db
+      .select({
+        totalEvents: sql<number>`count(*)::int`,
+        uniqueUsers: sql<number>`count(distinct ${analyticsEvents.sessionId})::int`,
+      })
+      .from(analyticsEvents);
     
-    return { totalEvents, uniqueUsers, eventsLast24h };
+    const [last24h] = await db
+      .select({
+        count: sql<number>`count(*)::int`,
+      })
+      .from(analyticsEvents)
+      .where(gte(analyticsEvents.timestamp, oneDayAgo));
+    
+    return {
+      totalEvents: stats?.totalEvents || 0,
+      uniqueUsers: stats?.uniqueUsers || 0,
+      eventsLast24h: last24h?.count || 0,
+    };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
