@@ -29,7 +29,12 @@ export default function HomePage() {
         <div className="mx-auto w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mb-6 rotate-3">
           <Gift className="w-10 h-10 text-primary" />
         </div>
-        <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
+        <div className="flex items-center justify-center gap-3">
+          <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
+          <div className="text-xs font-bold px-3 py-1 bg-muted rounded-full text-muted-foreground">
+            beta stage
+          </div>
+        </div>
         <p className="text-xl text-muted-foreground max-w-xs mx-auto font-nunito">
           send 7 days of notes to someone who means a lot to you... or even yourself.
         </p>
