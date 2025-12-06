@@ -83,23 +83,42 @@ export default function CreatePage() {
   const isStep3Complete = currentGift.senderName && currentGift.recipientName;
 
   const handleFinish = async () => {
-    const giftId = Math.random().toString(36).substring(7);
-    const newGift = { ...currentGift, isCreated: true, id: giftId };
-    updateGift({ isCreated: true, id: giftId });
-    
-    // Save gift to database
-    await saveGift({
-      id: giftId,
-      senderName: currentGift.senderName,
-      recipientName: currentGift.recipientName,
-      theme: currentGift.theme,
-      startDate: currentGift.startDate,
-      timezone: currentGift.timezone,
-      notes: currentGift.notes,
-    });
-    
-    await logEvent("gift_created", "create-gift", currentGift.theme, giftId);
-    setStep(3);
+    try {
+      // Save gift to database - server generates unique ID
+      const response = await fetch("/api/gifts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          senderName: currentGift.senderName,
+          recipientName: currentGift.recipientName,
+          theme: currentGift.theme,
+          startDate: currentGift.startDate,
+          timezone: currentGift.timezone,
+          notes: currentGift.notes,
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to save gift");
+      }
+      
+      const savedGift = await response.json();
+      const giftId = savedGift.id;
+      
+      // Update store with returned ID
+      updateGift({ isCreated: true, id: giftId });
+      
+      // Log event with returned ID
+      await logEvent("gift_created", "create-gift", currentGift.theme, giftId);
+      setStep(3);
+    } catch (error) {
+      console.error("Error finishing gift creation:", error);
+      toast({
+        title: "oops",
+        description: "something went wrong while saving your gift",
+        variant: "destructive",
+      });
+    }
   };
 
   return (

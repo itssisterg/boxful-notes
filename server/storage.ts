@@ -48,9 +48,11 @@ export class MemStorage implements IStorage {
   }
 
   async saveGift(insertGift: InsertGift): Promise<Gift> {
+    // Generate unique collision-resistant ID server-side
+    const id = randomUUID();
     const expiresAt = addDays(parseISO(insertGift.startDate), 8);
     const gift: Gift = {
-      id: insertGift.id,
+      id,
       senderName: insertGift.senderName,
       recipientName: insertGift.recipientName,
       theme: insertGift.theme,

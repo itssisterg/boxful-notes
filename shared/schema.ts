@@ -32,11 +32,11 @@ export const gifts = pgTable("gifts", {
 
 export const insertGiftSchema = createInsertSchema(gifts)
   .omit({
+    id: true,
     createdAt: true,
     expiresAt: true,
   })
   .extend({
-    id: z.string(),
     senderName: z.string(),
     recipientName: z.string(),
     theme: z.string(),

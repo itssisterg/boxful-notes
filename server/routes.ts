@@ -9,13 +9,14 @@ export async function registerRoutes(
 ): Promise<Server> {
   // Gift endpoints
   
-  // Save a gift
+  // Save a gift - server generates unique ID
   app.post("/api/gifts", async (req, res) => {
     try {
       const validated = insertGiftSchema.parse(req.body);
       const gift = await storage.saveGift(validated);
-      res.json(gift);
+      res.status(201).json(gift);
     } catch (error) {
+      console.error("Error saving gift:", error);
       res.status(400).json({ error: "Invalid gift data" });
     }
   });
