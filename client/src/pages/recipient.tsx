@@ -150,7 +150,7 @@ export default function RecipientPage() {
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
         >
-          <p className="text-sm font-bold tracking-widest text-muted-foreground">a gift for</p>
+          <p className="text-sm font-bold tracking-widest text-muted-foreground">a box for</p>
           <h1 className="text-4xl font-fredoka text-primary mt-1">{currentGift.recipientName}</h1>
           <p className="text-muted-foreground text-sm mt-2">from {currentGift.senderName}</p>
         </motion.div>
