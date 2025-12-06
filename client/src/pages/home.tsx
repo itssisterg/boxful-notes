@@ -57,6 +57,9 @@ export default function HomePage() {
         <p className="text-xs text-muted-foreground opacity-60">
           simple • thoughtful • warm
         </p>
+        <p className="text-xs text-muted-foreground opacity-50 mt-2">
+          as boxful is in beta stage, please be patient if you face any issues
+        </p>
       </motion.div>
 
       <footer className="absolute bottom-6 w-full text-center">
