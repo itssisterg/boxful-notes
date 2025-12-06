@@ -19,6 +19,7 @@ export interface Gift {
   theme: Theme;
   startDate: string; // ISO date string
   notes: BoxNote[];
+  prompts?: Array<{ day: number; prompt: string }>;
   isCreated: boolean;
 }
 

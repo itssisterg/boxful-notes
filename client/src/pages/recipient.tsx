@@ -39,6 +39,7 @@ export default function RecipientPage() {
               startDate: giftData.startDate,
               timezone: giftData.timezone,
               notes: giftData.notes,
+              prompts: giftData.prompts,
               isCreated: true,
             });
           }
@@ -191,6 +192,7 @@ export default function RecipientPage() {
              <span>next box unlocks at midnight ({currentGift.timezone.split('/')[1]?.replace('_', ' ') || 'local time'})</span>
           </div>
           <p className="text-xs">these notes will only be available for 8 days</p>
+          <p className="text-xs opacity-50 mt-4">created with warmth by @itssisterg</p>
         </div>
       </main>
 
@@ -215,6 +217,10 @@ export default function RecipientPage() {
                 
                 <div className="absolute -top-6 bg-primary text-primary-foreground px-4 py-1 rounded-full font-fredoka text-xl shadow-lg">
                   day {openedNote.day}
+                </div>
+                
+                <div className="text-xs text-muted-foreground mb-4 italic">
+                  {currentGift.prompts?.find(p => p.day === openedNote.day)?.prompt || "share something meaningful..."}
                 </div>
                 
                 <div className="flex-1 flex items-center justify-center font-fredoka text-2xl leading-relaxed text-primary-foreground/80" style={{ color: 'var(--primary)' }}>

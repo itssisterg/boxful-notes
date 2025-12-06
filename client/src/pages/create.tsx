@@ -17,6 +17,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { getPromptForThemeAndDay } from "@/lib/prompts";
 import { getOrCreateSessionId } from "@/lib/analytics";
+import { THEME_PROMPTS } from "@/lib/prompts";
 
 const logEvent = async (eventType: string, buttonName?: string, theme?: string, giftId?: string) => {
   try {
@@ -84,6 +85,12 @@ export default function CreatePage() {
 
   const handleFinish = async () => {
     try {
+      // Generate prompts for all 7 days
+      const prompts = Array.from({ length: 7 }, (_, i) => ({
+        day: i + 1,
+        prompt: getPromptForThemeAndDay(currentGift.theme as any, i + 1),
+      }));
+
       // Save gift to database - server generates unique ID
       const response = await fetch("/api/gifts", {
         method: "POST",
@@ -95,6 +102,7 @@ export default function CreatePage() {
           startDate: currentGift.startDate,
           timezone: currentGift.timezone,
           notes: currentGift.notes,
+          prompts: prompts,
         }),
       });
       

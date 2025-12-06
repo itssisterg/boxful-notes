@@ -26,6 +26,7 @@ export const gifts = pgTable("gifts", {
   startDate: text("start_date").notNull(), // ISO date string
   timezone: text("timezone").notNull(),
   notes: json("notes").notNull(), // Array of { day, content }
+  prompts: json("prompts").notNull(), // Array of { day, prompt }
   createdAt: timestamp("created_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at").notNull(), // 8 days after startDate
 });
@@ -45,6 +46,10 @@ export const insertGiftSchema = createInsertSchema(gifts)
     notes: z.array(z.object({
       day: z.number(),
       content: z.string(),
+    })),
+    prompts: z.array(z.object({
+      day: z.number(),
+      prompt: z.string(),
     })),
   });
 

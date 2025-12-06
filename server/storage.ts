@@ -59,6 +59,7 @@ export class MemStorage implements IStorage {
       startDate: insertGift.startDate,
       timezone: insertGift.timezone,
       notes: insertGift.notes,
+      prompts: insertGift.prompts,
       createdAt: new Date(),
       expiresAt,
     };
