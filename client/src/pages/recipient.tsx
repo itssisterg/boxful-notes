@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useRoute } from "wouter";
 import { differenceInDays, addDays, parseISO, startOfDay } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, X } from "lucide-react";
 import Confetti from "react-confetti";
 import { useWindowSize } from "react-use";
 import { cn } from "@/lib/utils";
@@ -205,6 +205,14 @@ export default function RecipientPage() {
                 exit={{ scale: 0, rotate: 10 }}
                 className="bg-card w-[300px] min-h-[300px] rounded-3xl shadow-2xl border-4 border-primary p-8 flex flex-col items-center text-center relative"
               >
+                <button
+                  onClick={() => setOpenedNote(null)}
+                  className="absolute -top-3 -right-3 bg-primary text-primary-foreground rounded-full w-8 h-8 flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
+                  data-testid="button-close-note"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                
                 <div className="absolute -top-6 bg-primary text-primary-foreground px-4 py-1 rounded-full font-fredoka text-xl shadow-lg">
                   day {openedNote.day}
                 </div>
