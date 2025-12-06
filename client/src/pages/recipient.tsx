@@ -219,10 +219,6 @@ export default function RecipientPage() {
                   day {openedNote.day}
                 </div>
                 
-                <div className="text-xs text-muted-foreground mb-4 italic">
-                  {currentGift.prompts?.find(p => p.day === openedNote.day)?.prompt || "share something meaningful..."}
-                </div>
-                
                 <div className="flex-1 flex items-center justify-center font-fredoka text-2xl leading-relaxed text-primary-foreground/80" style={{ color: 'var(--primary)' }}>
                   {openedNote.content}
                 </div>
