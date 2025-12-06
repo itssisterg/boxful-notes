@@ -32,7 +32,7 @@ export default function HomePage() {
         <div className="flex items-center justify-center gap-3">
           <h1 className="text-5xl font-fredoka tracking-tight text-primary">boxful</h1>
           <div className="text-xs font-bold px-3 py-1 bg-muted rounded-full text-muted-foreground">
-            beta stage
+            beta
           </div>
         </div>
         <p className="text-xl text-muted-foreground max-w-xs mx-auto font-nunito">
