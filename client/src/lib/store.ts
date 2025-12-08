@@ -75,24 +75,32 @@ export const useGiftStore = create<GiftState>()(
         const now = new Date();
         const targetTimezone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
         
-        // We want to know the date in the target timezone
-        // toZonedTime returns a Date object that represents the time in that timezone
+        // Calculate today in the target timezone
         const zonedNow = toZonedTime(now, targetTimezone);
         const today = startOfDay(zonedNow);
         
-        // Start date is just a string, we assume it starts at midnight of that day in the target timezone
-        const startDate = startOfDay(parseISO(startDateStr));
+        // Parse the start date and convert to target timezone for comparison
+        const parsedStartDate = parseISO(startDateStr);
+        const zonedStartDate = toZonedTime(parsedStartDate, targetTimezone);
+        const startDate = startOfDay(zonedStartDate);
         
-        const unlockDate = addDays(startDate, day - 1);
-        const expiryDate = addDays(startDate, 8); // Notes available for 8 days total
+        // Calculate days passed since start date (0 = start day, 1 = day after, etc.)
+        const daysPassed = Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
         
-        // If today is AFTER expiry date, note has expired
-        if (isBefore(expiryDate, today)) {
+        // Day 1 unlocks on day 0 (start day), Day 2 unlocks on day 1, etc.
+        // So note X unlocks when daysPassed >= (X - 1)
+        const unlockThreshold = day - 1;
+        
+        // Notes expire 8 days after start
+        const expiryThreshold = 8;
+        
+        // If more than 8 days have passed, note has expired
+        if (daysPassed >= expiryThreshold) {
           return 'expired';
         }
         
-        // If today is BEFORE unlock date, it's locked (future)
-        if (isBefore(today, unlockDate)) {
+        // If not enough days have passed, it's still locked
+        if (daysPassed < unlockThreshold) {
           return 'future';
         }
         
